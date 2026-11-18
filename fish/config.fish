@@ -10,7 +10,7 @@
 # FISH Shell Configuration
 # by Jason Shanks
 # Date created: 2020-04-18
-# Date updated: 2026-07-07
+# Date updated: 2026-11-17
 
 # Set Fish greeting
 # set -U fish_greeting "Go 🐟"
@@ -79,18 +79,6 @@ set -gx OPENCODE_ENABLE_EXA 1
 abbr -a -- - prevd
 abbr -a -- = nextd
 
-# PATHS - System paths (usually already set)
-fish_add_path /usr/bin
-fish_add_path /bin
-
-## CUSTOM PATHS - Use fish_add_path for all custom paths
-fish_add_path $HOME/.npm-packages/bin
-fish_add_path /Users/jason/.composer/vendor/bin
-fish_add_path /opt/homebrew/bin
-fish_add_path /opt/homebrew/sbin
-fish_add_path /Users/jason/.cargo/bin
-fish_add_path /Users/jason/.cache/lm-studio/bin
-
 # Starship Prompt
 starship init fish | source
 
@@ -110,4 +98,15 @@ function y
     rm -f -- "$tmp"
 end
 
-fish_add_path /Users/jason/Library/Application Support/Local/bin
+# PATHS - System paths (usually already set)
+fish_add_path /usr/bin
+fish_add_path /bin
+
+## CUSTOM PATHS - Use fish_add_path for all custom paths
+fish_add_path $HOME/.npm-packages/bin
+fish_add_path /Users/jason/.composer/vendor/bin
+fish_add_path /opt/homebrew/bin
+fish_add_path /opt/homebrew/sbin
+fish_add_path /Users/jason/.cargo/bin
+fish_add_path /Users/jason/.cache/lm-studio/bin
+fish_add_path /Users/jason/Library/Application\ Support/Local/bin
