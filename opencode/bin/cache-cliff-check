@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# cache-cliff-check: flag OpenCode sessions where the prompt cache is broken.
+#
+# Signature: cache.read repeats the same value on consecutive calls (only the
+# static system/tool prefix is hitting) while cache.write is large (the whole
+# conversation is rewritten every call). Seen on gpt-6-luna: read stuck at
+# 12,605 for 175 calls while writing 174k-230k tokens per call.
+#
+# Usage: cache-cliff-check [hours=48] [min_calls=5] [min_write_tokens=50000]
+# Only models that report cache writes can show up. Models that don't bill
+# for writes report 0, so they are invisible here (and cost nothing).
+
+set -euo pipefail
+
+HOURS="${1:-48}"
+MIN_CALLS="${2:-5}"
+MIN_WRITE="${3:-50000}"
+DB="${OPENCODE_DB:-$HOME/.local/share/opencode/opencode.db}"
+
+if ! command -v sqlite3 >/dev/null 2>&1; then
+  echo "sqlite3 not found" >&2
+  exit 1
+fi
+if [ ! -f "$DB" ]; then
+  echo "database not found: $DB" >&2
+  exit 1
+fi
+
+echo "Window: last ${HOURS}h | min calls: ${MIN_CALLS} | min write/call: ${MIN_WRITE} tokens"
+echo
+
+sqlite3 -readonly -header -column "$DB" "
+WITH c AS (
+  SELECT session_id, seq,
+         json_extract(data,'\$.agent') AS agent,
+         json_extract(data,'\$.model.providerID') || '/' || json_extract(data,'\$.model.id') AS model,
+         json_extract(data,'\$.tokens.cache.read')  AS r,
+         json_extract(data,'\$.tokens.cache.write') AS w
+  FROM session_message
+  WHERE type = 'assistant'
+    AND time_created > (strftime('%s','now') - ${HOURS} * 3600) * 1000
+), l AS (
+  SELECT *, LAG(r) OVER (PARTITION BY session_id, model ORDER BY seq) AS prev_r
+  FROM c
+)
+SELECT substr(session_id, 1, 30) AS session,
+       agent,
+       model,
+       r AS stuck_read,
+       count(*) AS calls,
+       round(sum(w) / 1e6, 1) AS written_M
+FROM l
+WHERE r = prev_r AND w > ${MIN_WRITE}
+GROUP BY session_id, agent, model, r
+HAVING calls >= ${MIN_CALLS}
+ORDER BY written_M DESC;
+"

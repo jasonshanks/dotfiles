@@ -58,11 +58,6 @@
             "output": 32000,
           },
         },
-        "crouton-alpha-free": {
-          "body": {
-            "safety_identifier": "opencode",
-          },
-        },
       },
     },
     "opencode-go": {
@@ -587,7 +582,7 @@
       },
     },
     "figma-desktop": {
-      "enabled": true,
+      "enabled": false,
       "type": "remote",
       "url": "http://127.0.0.1:3845/mcp",
       "timeout": 30000,
@@ -606,6 +601,13 @@
         "SYSTEMONE_FALLBACK_MODELS": "jev-1.13-free,jev-1.13",
         "OPENCODE_API_KEY": "{env:OPENCODE_API_KEY}",
         "SYSTEMONE_TIMEOUT": "30000",
+      },
+    },
+    "raycast": {
+      "type": "http",
+      "url": "http://127.0.0.1:8267/mcp",
+      "headers": {
+        "Authorization": "Bearer VsOfRHUtXw8R5XNd_166Cc0ttINJSxOd-1YrljNE72U",
       },
     },
   },
