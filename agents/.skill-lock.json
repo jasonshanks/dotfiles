@@ -320,6 +320,34 @@
       "skillFolderHash": "79bf72b1b141202a03f515b4a133f4845cf8d9e6",
       "installedAt": "2026-10-20T23:20:32.861Z",
       "updatedAt": "2026-10-20T23:20:32.861Z"
+    },
+    "vectorcraft": {
+      "source": "mroxso/artcraft-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mroxso/artcraft-skills.git",
+      "skillPath": "artcraft/vectorcraft/SKILL.md",
+      "skillFolderHash": "96e041e72438d139f9f3488ef30468812bf05303",
+      "installedAt": "2026-11-05T11:46:56.567Z",
+      "updatedAt": "2026-11-05T11:46:56.567Z"
+    },
+    "wayfinder": {
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "skillPath": "skills/engineering/wayfinder/SKILL.md",
+      "skillFolderHash": "25da74eadc3e388b2f2a2cc716f3d44b2fb9dfe0",
+      "pluginName": "mattpocock-skills",
+      "installedAt": "2026-11-10T05:20:16.334Z",
+      "updatedAt": "2026-11-10T05:20:16.334Z"
+    },
+    "tuicr": {
+      "source": "agavra/tuicr",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/agavra/tuicr.git",
+      "skillPath": "skills/tuicr/SKILL.md",
+      "skillFolderHash": "575bb532c0631feb7d1833cb86795d76f3296aff",
+      "installedAt": "2026-11-11T13:23:27.500Z",
+      "updatedAt": "2026-11-11T13:23:27.500Z"
     }
   },
   "dismissed": {
