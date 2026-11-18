@@ -2,17 +2,11 @@
 -- UI: colorscheme, statusline, pickers, notifications and other presentation.
 --------------------------------------------------------------------------------
 
--- Active colorscheme: catppuccin-mocha. The VimEnter workaround below clears the
--- background of Normal/NonText so the terminal background shows through.
+-- Active colorscheme: catppuccin-mocha. It keeps its own background at startup;
+-- transparency is opt-in via <leader>ut (see utils/colorscheme.lua).
 require("catppuccin").setup({})
+vim.o.background = "dark"
 vim.cmd.colorscheme("catppuccin-mocha")
-
-vim.api.nvim_create_autocmd("VimEnter", {
-  callback = function()
-    vim.cmd("highlight Normal guibg=NONE ctermbg=NONE")
-    vim.cmd("highlight NonText guibg=NONE ctermbg=NONE")
-  end,
-})
 
 -- Colorscheme picker + transparency / black background toggles.
 require("utils.colorscheme")
@@ -120,6 +114,56 @@ local clients_lsp = function()
   return "\239\128\147 " .. table.concat(c, "|")
 end
 
+-- Lualine's built-in branch component indexes the result of reading .git/HEAD
+-- without a nil check. That crashes startup when HEAD exists but cannot be read
+-- (e.g. iCloud Drive returns EDEADLK), because git_branch.lua:41 calls
+-- HEAD:match on nil. Read HEAD defensively first, then reuse lualine's lookup;
+-- render nothing when the repository metadata is unreadable, instead of
+-- aborting the whole UI setup.
+local git_branch = require("lualine.components.branch.git_branch")
+local stl_escape = require("lualine.utils.utils").stl_escape
+
+-- Passing an explicit directory makes find_git_dir() skip update_branch(),
+-- which is where the nil HEAD read happens, so this cannot crash.
+local function head_is_readable()
+  local dir = vim.fn.expand("%:p:h")
+  if dir == "" then
+    dir = vim.fn.getcwd()
+  end
+
+  local ok, git_dir = pcall(git_branch.find_git_dir, dir)
+  if not ok or not git_dir then
+    return true -- no repository: the normal lookup renders nothing anyway
+  end
+
+  local head = io.open(git_dir .. "/HEAD")
+  if not head then
+    return true -- reftable repositories have no HEAD file
+  end
+  local line = head:read()
+  head:close()
+  return type(line) == "string"
+end
+
+local function branch_status(_, is_focused)
+  if not head_is_readable() then
+    return ""
+  end
+  local buf = not is_focused and vim.api.nvim_get_current_buf()
+  local ok, name = pcall(git_branch.get_branch, buf)
+  if not ok or type(name) ~= "string" then
+    return ""
+  end
+  return stl_escape(name)
+end
+
+pcall(git_branch.find_git_dir)
+vim.api.nvim_create_autocmd("BufEnter", {
+  callback = function()
+    pcall(git_branch.find_git_dir)
+  end,
+})
+
 require("lualine").setup({
   options = {
     theme = "auto",
@@ -145,7 +189,7 @@ require("lualine").setup({
     lualine_c = {},
     lualine_x = { clients_lsp },
     lualine_y = {
-      { "branch", icon = "\238\156\165" },
+      { branch_status, icon = "\238\156\165" },
       {
         "diff",
         symbols = {

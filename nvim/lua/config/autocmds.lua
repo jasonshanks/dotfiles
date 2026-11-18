@@ -50,6 +50,22 @@ vim.api.nvim_create_autocmd("BufWritePost", {
   end,
 })
 
+-- Highlight yanked text
+local augroup = vim.api.nvim_create_augroup("UserConfig", {})
+vim.api.nvim_create_autocmd("TextYankPost", {
+  group = augroup,
+  callback = function()
+    vim.highlight.on_yank()
+  end,
+})
+
+-- Custom filetypes
+vim.filetype.add({
+  extension = {
+    mjml = "html",
+  },
+})
+
 --  Enable Relative line numbers only in Visual modes
 --  to default to all modes, comment this out and ensure relativenumber is uncommented in [nvim/lua/config/options.lua]
 -- vim.api.nvim_create_autocmd("ModeChanged", {
