@@ -114,7 +114,7 @@
 # ============================================================================
 
 [appearance]
-border_style = 'rounded'
+border_style = "rounded"
 zen_mode = 'disabled'
 links = 'all'
 hide_window_buttons = false
@@ -136,7 +136,7 @@ hide_clock = false
 show_clock = false
 show_cpu = false
 show_ram = false
-theme = "catppuccin_macchiato"
+theme = "catppuccin_mocha"
 border_focused_color = ''
 border_unfocused_color = ''
 window_title_format = ''
@@ -608,7 +608,7 @@ auto_review = false
 show_key_events = false
 
 [screenshot]
-format = 'png'
+format = "png"
 directory = '~/Pictures/tuios'
 frame = 'window'
 background = 'auto'
