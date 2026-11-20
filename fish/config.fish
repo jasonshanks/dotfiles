@@ -10,7 +10,7 @@
 # FISH Shell Configuration
 # by Jason Shanks
 # Date created: 2020-04-18
-# Date updated: 2026-11-17
+# Date updated: 2026-11-20
 
 # Set Fish greeting
 # set -U fish_greeting "Go 🐟"
@@ -29,6 +29,19 @@ set -x GIT_EDITOR nvim
 set -x EDITSCRIPT_EDITOR "$HOME/scripts/editor.sh"
 set -x EDITSCRIPT_PATH "~/scripts:~/scripts/fish:~/.config/fish:~/.config/fish/functions:~/bin:~/.bash_it/custom:~/.bash_it/**/enabled:~/.*"
 set -x EDITSCRIPT_TYPES "rb,sh,py,bash,fish,,"
+
+# PATHS - System paths (usually already set)
+fish_add_path /usr/bin
+fish_add_path /bin
+
+## CUSTOM PATHS - Use fish_add_path for all custom paths
+fish_add_path $HOME/.npm-packages/bin
+fish_add_path /Users/jason/.composer/vendor/bin
+fish_add_path /opt/homebrew/bin
+fish_add_path /opt/homebrew/sbin
+fish_add_path /Users/jason/.cargo/bin
+fish_add_path /Users/jason/.cache/lm-studio/bin
+fish_add_path /Users/jason/Library/Application\ Support/Local/bin
 
 # NVM
 function __check_rvm --on-variable PWD --description 'Do nvm s
@@ -97,16 +110,3 @@ function y
     end
     rm -f -- "$tmp"
 end
-
-# PATHS - System paths (usually already set)
-fish_add_path /usr/bin
-fish_add_path /bin
-
-## CUSTOM PATHS - Use fish_add_path for all custom paths
-fish_add_path $HOME/.npm-packages/bin
-fish_add_path /Users/jason/.composer/vendor/bin
-fish_add_path /opt/homebrew/bin
-fish_add_path /opt/homebrew/sbin
-fish_add_path /Users/jason/.cargo/bin
-fish_add_path /Users/jason/.cache/lm-studio/bin
-fish_add_path /Users/jason/Library/Application\ Support/Local/bin
