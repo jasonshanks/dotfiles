@@ -22,10 +22,10 @@
     "balanced": {
       "orchestrator": {
         "model": [
-          "opencode-go/gpt-6-luna",
+          "claude-agent/opus",
           "opencode-go/glm-5.3",
+          "opencode-go/gpt-6-luna",
           "opencode-go/glm-5.3-flash",
-          "opencode/glm-5.3-flash-free",
           "opencode/hy4-flash-free",
           "opencode/beam-free",
           "opencode/big-pickle"
@@ -36,11 +36,12 @@
       },
       "oracle": {
         "model": [
+          "claude-agent/opus",
           "opencode-go/gemini-4-argon",
           "opencode-go/glm-5.3",
           "opencode/beam-free",
           "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
-          "opencode/glm-5.3-flash-free"
+          "opencode-go/glm-5.3-flash"
         ],
         "variant": "high",
         "skills": [
@@ -53,23 +54,20 @@
       },
       "explorer": {
         "model": [
-          "opencode-go/claude-haiku-5-5",
+          "claude-agent/haiku",
           "opencode-go/muse-spark-1.3-contributor",
           "opencode/nemotron-3.5-lightning-free",
-          "openrouter/cohere/north-mini-code:free",
           "openrouter/nvidia/nemotron-3.5-lightning:free",
           "opencode/beam-free"
         ],
-        "temperature": 1,
         "skills": [],
         "mcps": ["local-first-systemone-mcp", "*"]
       },
       "librarian": {
         "model": [
-          "opencode/glm-5.3-flash-free",
           "opencode/hy4-flash-free",
+          "opencode-go/glm-5.3-flash",
           "opencode/mimo-v2.6-flash-free",
-          "openrouter/dots-studio/dots-3-note-preview:free",
           "opencode/flint-40b-free"
         ],
         "temperature": 0.2,
@@ -81,9 +79,8 @@
           "opencode/deepseek-v4.1-flash-free",
           "opencode-go/hy4",
           "opencode/hy4-flash-free",
-          "opencode/longcat-2.5-free",
           "opencode-go/qwen3.8-flash",
-          "opencode/glm-5.3-flash-free",
+          "opencode-go/glm-5.3-flash",
           "opencode/big-pickle"
         ],
         "temperature": 0.2,
@@ -97,13 +94,13 @@
       },
       "designer": {
         "model": [
-          "opencode-go/claude-haiku-5-5",
+          "claude-agent/haiku",
+          "opencode-go/deepseek-v4.1-flash",
           "opencode/mimo-v2.6-flash-free",
           "opencode/hy4-flash-free",
-          "opencode/glm-5.3-flash-free",
+          "opencode-go/glm-5.3-flash",
           "openrouter/google/gemma-4-31b-it:free"
         ],
-        "temperature": 1,
         "skills": [
           "agent-browser",
           "frontend-design",
@@ -120,6 +117,7 @@
       },
       "observer": {
         "model": [
+          "opencode-go/deepseek-v4.1-flash",
           "opencode/mimo-v2.6-flash-free",
           "opencode/hy4-flash-free",
           "opencode/nemotron-3.5-super-vl-free",
@@ -133,7 +131,7 @@
       "council": {
         "model": [
           "opencode-go/glm-5.3",
-          "opencode/glm-5.3-flash-free",
+          "opencode-go/glm-5.3-flash",
           "opencode/hy4-flash-free",
           "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
           "opencode/big-pickle"
@@ -144,7 +142,7 @@
           "opencode-go/kimi-k3.1-pro",
           "opencode-go/kimi-k3",
           "opencode-go/glm-5.3",
-          "opencode/inkling-2-small-free",
+          "opencode/seaglass-alpha-free",
           "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free"
         ],
         "variant": "max"
@@ -153,9 +151,9 @@
     "balanced-free": {
       "orchestrator": {
         "model": [
-          "opencode/glm-5.3-flash-free",
           "opencode/hy4-flash-free",
           "opencode/beam-free",
+          "opencode/seaglass-alpha-free",
           "opencode-go/beam-free",
           "opencode-go/iceman-contributor-free",
           "opencode/big-pickle"
@@ -166,8 +164,8 @@
       },
       "oracle": {
         "model": [
-          "opencode/glm-5.3-flash-free",
           "opencode/beam-free",
+          "opencode/seaglass-alpha-free",
           "opencode-go/beam-free",
           "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
           "opencode/flint-40b-free"
@@ -185,7 +183,6 @@
       "explorer": {
         "model": [
           "opencode/nemotron-3.5-lightning-free",
-          "openrouter/cohere/north-mini-code:free",
           "openrouter/nvidia/nemotron-3.5-lightning:free",
           "opencode/beam-free",
           "opencode-go/beam-free"
@@ -196,10 +193,8 @@
       },
       "librarian": {
         "model": [
-          "opencode/glm-5.3-flash-free",
           "opencode/hy4-flash-free",
           "opencode/mimo-v2.6-flash-free",
-          "openrouter/dots-studio/dots-3-note-preview:free",
           "opencode/flint-40b-free"
         ],
         "temperature": 0.2,
@@ -210,9 +205,6 @@
           "opencode/deepseek-v4.1-flash-free",
           "opencode-go/iceman-contributor-free",
           "opencode/hy4-flash-free",
-          "opencode/longcat-2.5-free",
-          "openrouter/cohere/north-mini-code:free",
-          "opencode/glm-5.3-flash-free",
           "opencode-go/beam-free",
           "opencode/big-pickle"
         ],
@@ -229,7 +221,7 @@
         "model": [
           "opencode/mimo-v2.6-flash-free",
           "opencode/hy4-flash-free",
-          "opencode/glm-5.3-flash-free",
+          "opencode/nemotron-3.5-super-vl-free",
           "openrouter/google/gemma-4-31b-it:free"
         ],
         "temperature": 0.3,
@@ -261,7 +253,8 @@
       },
       "council": {
         "model": [
-          "opencode/glm-5.3-flash-free",
+          "opencode/beam-free",
+          "opencode/seaglass-alpha-free",
           "opencode/hy4-flash-free",
           "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
           "opencode-go/iceman-contributor-free",
@@ -271,8 +264,8 @@
       },
       "skeptic": {
         "model": [
-          "opencode/glm-5.3-flash-free",
-          "opencode/inkling-2-small-free",
+          "opencode/beam-free",
+          "opencode/seaglass-alpha-free",
           "opencode-go/iceman-contributor-free",
           "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free"
         ],
@@ -282,9 +275,9 @@
     "oc-free": {
       "orchestrator": {
         "model": [
-          "opencode/glm-5.3-flash-free",
           "opencode/hy4-flash-free",
           "opencode/beam-free",
+          "opencode/seaglass-alpha-free",
           "opencode-go/beam-free",
           "opencode-go/iceman-contributor-free",
           "opencode/big-pickle"
@@ -295,8 +288,8 @@
       },
       "oracle": {
         "model": [
-          "opencode/glm-5.3-flash-free",
           "opencode/beam-free",
+          "opencode/seaglass-alpha-free",
           "opencode-go/beam-free",
           "opencode/flint-40b-free"
         ],
@@ -322,7 +315,6 @@
       },
       "librarian": {
         "model": [
-          "opencode/glm-5.3-flash-free",
           "opencode/hy4-flash-free",
           "opencode/mimo-v2.6-flash-free",
           "opencode/flint-40b-free"
@@ -335,8 +327,6 @@
           "opencode/deepseek-v4.1-flash-free",
           "opencode-go/iceman-contributor-free",
           "opencode/hy4-flash-free",
-          "opencode/longcat-2.5-free",
-          "opencode/glm-5.3-flash-free",
           "opencode-go/beam-free",
           "opencode/big-pickle"
         ],
@@ -353,7 +343,7 @@
         "model": [
           "opencode/mimo-v2.6-flash-free",
           "opencode/hy4-flash-free",
-          "opencode/glm-5.3-flash-free"
+          "opencode/nemotron-3.5-super-vl-free"
         ],
         "temperature": 0.3,
         "skills": [
@@ -382,7 +372,8 @@
       },
       "council": {
         "model": [
-          "opencode/glm-5.3-flash-free",
+          "opencode/beam-free",
+          "opencode/seaglass-alpha-free",
           "opencode/hy4-flash-free",
           "opencode-go/iceman-contributor-free",
           "opencode-go/beam-free",
@@ -391,9 +382,10 @@
       },
       "skeptic": {
         "model": [
-          "opencode/glm-5.3-flash-free",
-          "opencode/inkling-2-small-free",
-          "opencode-go/iceman-contributor-free"
+          "opencode/beam-free",
+          "opencode/seaglass-alpha-free",
+          "opencode-go/iceman-contributor-free",
+          "opencode-go/hungerg-free"
         ],
         "variant": "max"
       }
@@ -406,7 +398,6 @@
           "opencode-go/deepseek-v4.1-flash",
           "opencode-go/muse-spark-1.3-contributor",
           "opencode-go/mimo-v2.6-flash",
-          "opencode/glm-5.3-flash-free",
           "opencode/hy4-flash-free",
           "opencode-go/beam-free",
           "opencode/beam-free",
@@ -424,7 +415,7 @@
           "opencode-go/muse-spark-1.3-contributor",
           "opencode-go/beam-free",
           "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
-          "opencode/glm-5.3-flash-free"
+          "opencode-go/glm-5.3-flash"
         ],
         "variant": "high",
         "skills": [
@@ -442,8 +433,7 @@
           "opencode-go/glm-5.3-flash",
           "opencode/nemotron-3.5-lightning-free",
           "opencode-go/beam-free",
-          "opencode/beam-free",
-          "openrouter/cohere/north-mini-code:free"
+          "opencode/beam-free"
         ],
         "temperature": 0.2,
         "skills": [],
@@ -451,14 +441,12 @@
       },
       "librarian": {
         "model": [
-          "opencode/glm-5.3-flash-free",
           "opencode-go/glm-5.3-flash",
           "opencode-go/mimo-v2.6-flash",
           "opencode-go/deepseek-v4.1-flash",
           "opencode-go/muse-spark-1.3-contributor",
           "opencode/hy4-flash-free",
           "opencode/mimo-v2.6-flash-free",
-          "openrouter/dots-studio/dots-3-note-preview:free",
           "opencode/flint-40b-free"
         ],
         "temperature": 0.2,
@@ -474,7 +462,6 @@
           "opencode-go/mimo-v2.6-flash",
           "opencode-go/beam-free",
           "opencode/hy4-flash-free",
-          "opencode/longcat-2.5-free",
           "opencode/big-pickle"
         ],
         "temperature": 0.2,
@@ -535,7 +522,6 @@
           "opencode-go/iceman-contributor-free",
           "opencode-go/beam-free",
           "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
-          "opencode/glm-5.3-flash-free",
           "opencode/big-pickle"
         ]
       },
