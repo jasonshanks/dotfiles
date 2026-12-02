@@ -7,3 +7,8 @@ set -l opencode_api_key (security find-generic-password -a "$USER" -s opencode-a
 if test -n "$opencode_api_key"
     set -gx OPENCODE_API_KEY "$opencode_api_key"
 end
+
+set -l raycast_mcp_token (security find-generic-password -a "$USER" -s raycast-mcp-token -w 2>/dev/null)
+if test -n "$raycast_mcp_token"
+    set -gx RAYCAST_MCP_TOKEN "$raycast_mcp_token"
+end
