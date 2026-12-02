@@ -153,10 +153,18 @@ return {
   },
 
   -- REX NVIM Navigator
+  -- Rex 0.1.0-preview.25 no longer exports REX_SESSION to panes, and the plugin
+  -- gates its Rex hand-off on it. REX_BLOCK is still set per pane.
   {
     "wassimk/rex-navigator.nvim",
     version = "*",
-    config = true,
+    config = function()
+      local rex_nav = require("rex-navigator")
+      rex_nav.in_rex = function()
+        return vim.env.REX_BLOCK ~= nil and vim.env.REX_BLOCK ~= ""
+      end
+      rex_nav.setup({})
+    end,
   },
 
   -- Create annotations with one keybind, and jump your cursor in the inserted annotation
