@@ -348,6 +348,26 @@
       "skillFolderHash": "575bb532c0631feb7d1833cb86795d76f3296aff",
       "installedAt": "2026-11-11T13:23:27.500Z",
       "updatedAt": "2026-11-11T13:23:27.500Z"
+    },
+    "ponytail": {
+      "source": "DietrichGebert/ponytail",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/DietrichGebert/ponytail.git",
+      "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+      "skillPath": "skills/ponytail/SKILL.md",
+      "skillFolderHash": "e8d3fa76e7ff9223a784dbd4bcfc9ff46b3fa55d",
+      "installedAt": "2026-11-28T00:43:37.641Z",
+      "updatedAt": "2026-11-28T00:43:37.641Z"
+    },
+    "ponytail-audit": {
+      "source": "DietrichGebert/ponytail",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/DietrichGebert/ponytail.git",
+      "commit": "ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10",
+      "skillPath": "skills/ponytail-audit/SKILL.md",
+      "skillFolderHash": "0c1468092a2b011b7acd369becea098f0c17f1c0",
+      "installedAt": "2026-11-28T00:44:32.148Z",
+      "updatedAt": "2026-11-28T00:44:32.148Z"
     }
   },
   "dismissed": {
