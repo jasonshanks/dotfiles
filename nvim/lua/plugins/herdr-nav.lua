@@ -1,0 +1,1 @@
+/Users/jason/.config/herdr-app/mods/splits-nav/nvim/plugin/herdr-nav.lua

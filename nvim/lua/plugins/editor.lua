@@ -115,7 +115,12 @@ require("herdr-nvim-nav").setup({
 require("tuios-nvim-navigator").setup()
 
 -- REX NVIM Navigator
+-- Rex 0.1.0-preview.25 no longer exports REX_SESSION to panes, and the plugin
+-- gates its keymaps and the edge hand-off on it. REX_BLOCK is still set per pane.
 local rex_nav = require("rex-navigator")
+rex_nav.in_rex = function()
+  return vim.env.REX_BLOCK ~= nil and vim.env.REX_BLOCK ~= ""
+end
 rex_nav.setup({ keymaps = rex_nav.in_rex() })
 
 -- Create annotations with one keybind, and jump your cursor in the inserted annotation

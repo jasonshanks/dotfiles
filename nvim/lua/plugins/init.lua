@@ -125,6 +125,7 @@ vim.pack.add({
 
 require("plugins.ui")
 require("plugins.treesitter")
+require("plugins.herdr-nav")
 require("plugins.editor")
 require("plugins.lsp")
 require("plugins.framework")
