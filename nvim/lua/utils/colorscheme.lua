@@ -1,7 +1,7 @@
 -- Colorscheme picking + background/transparency toggles.
 --
--- The module is also exposed as `_G.ColorschemeTransparency` because the
--- VimEnter transparency workaround and external configs use it.
+-- The module is also exposed as `_G.ColorschemeTransparency` because external
+-- configs use it.
 local M = {}
 
 -- Single source of truth for background state: "transparent" | "black" | "default"
@@ -46,9 +46,6 @@ local EXCLUDED_COLORSCHEMES = {
   "zaibatsu",
   "zellner",
   -- Light / unwanted variants of installed themes
-  "bamboo-light",
-  "bamboo-multiplex",
-  "bamboo-vulgaris",
   "bluloco-dark",
   "bluloco-light",
   "dawnfox",
@@ -115,6 +112,8 @@ end
 M.pick_colorscheme = function()
   vim.ui.select(M.get_custom_colorschemes(), { prompt = "Select colorscheme:" }, function(choice)
     if choice then
+      -- Keep the background option dark even if it was previously switched to light.
+      vim.o.background = "dark"
       vim.cmd("colorscheme " .. choice)
       apply_background_state()
       vim.notify("Colorscheme changed to " .. choice, vim.log.levels.INFO)
@@ -157,6 +156,12 @@ vim.keymap.set(
   "<leader>ct",
   M.toggle_transparency,
   vim.tbl_extend("force", keymap_opts, { desc = "Toggle transparency" })
+)
+vim.keymap.set(
+  "n",
+  "<leader>ut",
+  M.toggle_transparency,
+  vim.tbl_extend("force", keymap_opts, { desc = "Toggle UI transparency (NONE background)" })
 )
 vim.keymap.set(
   "n",

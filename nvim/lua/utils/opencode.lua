@@ -184,22 +184,43 @@ local function assign_port(key, cwd, entry)
   return port
 end
 
----Rex exports both IDs into every process running in one of its blocks. Treat that
----pair as authoritative: it is an explicit "run inside Rex" contract, unlike the
----incidental tmux/herdr variables a Rex session may also inherit.
+---Rex names the pane it runs a program in with REX_BLOCK; 0.1.0-preview.25 no
+---longer exports REX_SESSION. Treat that marker as the explicit "run inside Rex"
+---contract, unlike the incidental tmux/herdr variables a Rex session may also
+---inherit, and derive the owning session from it when one is needed: the CLI
+---accepts a block id wherever a command is scoped to a session.
+local rex_session_id ---@type string? resolved once per process
+
+---Id of the session that holds this pane's block. Success is cached for this
+---process, freezing the value exactly like the env var it replaces; failure is
+---retried on the next call.
+---@return string? session
+local function rex_resolve_session()
+  if type(rex_session_id) == "string" and rex_session_id ~= "" then
+    return rex_session_id
+  end
+  local ok, out = pcall(vim.fn.system, { "rex", "do", "-e", "return rex.session_id" })
+  if not ok or type(out) ~= "string" or vim.v.shell_error ~= 0 then
+    return nil
+  end
+  local session = vim.trim(out)
+  session = session:match('^"(.*)"$') or session
+  if session == "" then
+    return nil
+  end
+  rex_session_id = session
+  return session
+end
+
 ---@return string? session
 ---@return string? block
 local function rex_env()
-  local session, block = vim.env.REX_SESSION, vim.env.REX_BLOCK
-  if
-    type(session) == "string"
-    and session ~= ""
-    and type(block) == "string"
-    and block ~= ""
-    and vim.fn.executable("rex") == 1
-  then
-    return session, block
+  local block = vim.env.REX_BLOCK
+  if type(block) ~= "string" or block == "" or vim.fn.executable("rex") ~= 1 then
+    return nil
   end
+  -- A silent CLI still detects Rex: the block id is itself a valid session scope.
+  return rex_resolve_session() or block, block
 end
 
 ---@return "rex"|"tmux"|"herdr"|"snacks"
@@ -247,7 +268,7 @@ local function pane_alive(kind, pane, session)
   if kind == "rex" then
     local scope = session
     if type(scope) ~= "string" or scope == "" then
-      scope = vim.env.REX_SESSION
+      scope = vim.env.REX_BLOCK
     end
     if type(scope) ~= "string" or scope == "" then
       return false
@@ -574,8 +595,7 @@ local function focus_pane(entry)
     return
   end
   if entry.mux == "rex" then
-    local session = (type(entry.rex_session) == "string" and entry.rex_session ~= "") and entry.rex_session
-      or vim.env.REX_SESSION
+    local session = (type(entry.rex_session) == "string" and entry.rex_session ~= "") and entry.rex_session or rex_env()
     if type(session) ~= "string" or session == "" then
       notify("no rex session recorded to focus opencode block " .. pane, vim.log.levels.WARN)
       return
