@@ -1,6 +1,4 @@
 -- Options are loaded before plugins.
--- LazyVim defaults that used to be provided by the framework are intentionally not
--- reintroduced here; this file is the user's own option set.
 
 -- Leader keys must be set before any mapping is registered.
 vim.g.mapleader = " "
@@ -98,12 +96,13 @@ vim.cmd([[let &t_Ce = "\e[4:0m"]])
 opt.formatoptions:append({ "r" })
 
 -- Session options
-vim.o.sessionoptions = "blank,buffers,curdir,folds,help,tabpages,winsize,winpos,terminal,localoptions"
+vim.o.sessionoptions = "blank,buffers,curdir,help,tabpages,winsize,winpos,terminal"
 
 vim.cmd([[au BufNewFile,BufRead *.astro setf astro]])
 vim.cmd([[au BufNewFile,BufRead Podfile setf ruby]])
 
 -- For floating cmdline and messages
+opt.messagesopt = "hit-enter,history:500,progress:c,timeout:5000"
 require("vim._core.ui2").enable({
   enable = true,
   msg = {
@@ -135,9 +134,8 @@ require("vim._core.ui2").enable({
       wmsg = "msg",
       typed_cmd = "cmd",
     },
-    cmd = { height = 0.5 },
     dialog = { height = 0.5 },
-    msg = { height = 0.3, timeout = 5000 },
+    msg = { height = 0.3 },
     pager = { height = 0.5 },
   },
 })

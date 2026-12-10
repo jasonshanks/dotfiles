@@ -170,29 +170,5 @@ require("dial.config").augends:register_group({
 -- Session restore
 require("auto-session").setup({
   suppressed_dirs = { "~/", "~/Sites", "~/Downloads", "/" },
-  pre_save_cmds = {
-    "silent! %foldopen!", -- Open all folds before saving
-    function()
-      -- Reset all folds before saving
-      pcall(vim.cmd, "silent! normal! zE")
-    end,
-  },
-  pre_restore_cmds = {
-    "silent! %foldopen!", -- Open all folds before restoring
-  },
-  post_restore_cmds = {
-    function()
-      -- Reset fold settings after restore
-      pcall(function()
-        vim.wo.foldlevel = 99 -- sessions save foldlevel, which may restore as 0 (all closed)
-        vim.cmd("silent! normal! zN") -- ensure folding is on
-        vim.cmd("silent! normal! zx") -- recompute folds
-      end)
-    end,
-  },
-  save_extra_cmds = {
-    "set foldmethod?", -- save the fold method
-    "set foldenable?", -- save fold enable state
-  },
   -- log_level = 'debug',
 })
