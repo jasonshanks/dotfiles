@@ -4,7 +4,7 @@ return {
   filetypes = {
     "html",
     -- Optional template-like filetypes you may want:
-    -- "php",            -- enables HTML features in HTML-heavy PHP templates (no PHP parsing)
+    "php", -- enables HTML features in HTML-heavy PHP templates (no PHP parsing)
     -- "templ",
     -- "erb",
     -- "handlebars",

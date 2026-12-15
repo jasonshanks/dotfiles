@@ -12,14 +12,18 @@ map({ "n", "x" }, "<Down>", "v:count == 0 ? 'gj' : 'j'", { desc = "Down", expr =
 map({ "n", "x" }, "k", "v:count == 0 ? 'gk' : 'k'", { desc = "Up", expr = true, silent = true })
 map({ "n", "x" }, "<Up>", "v:count == 0 ? 'gk' : 'k'", { desc = "Up", expr = true, silent = true })
 
--- Escape clears the search highlight and stops a native snippet session.
+-- Escape clears the search highlight and stops a native snippet session. In Normal mode it also
+-- clears multicursors (Neovim's default <C-L> does this, but <C-l> is owned by pane navigation).
 map({ "i", "n", "s" }, "<esc>", function()
   vim.cmd("noh")
   if vim.snippet and vim.snippet.active() then
     vim.snippet.stop()
   end
+  if vim.api.nvim_get_mode().mode == "n" then
+    vim.api.nvim_buf_clear_namespace(0, vim.api.nvim_create_namespace("nvim.multicursor"), 0, -1)
+  end
   return "<esc>"
-end, { expr = true, desc = "Escape and Clear hlsearch" })
+end, { expr = true, desc = "Escape, clear hlsearch and multicursors" })
 
 -- Direction-aware search navigation (keeps the original direction on n/N).
 map("n", "n", "'Nn'[v:searchforward].'zv'", { expr = true, desc = "Next Search Result" })
