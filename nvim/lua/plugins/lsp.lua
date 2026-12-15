@@ -275,25 +275,114 @@ vim.keymap.set("n", "<leader>cs", "<cmd>Trouble symbols toggle focus=false<cr>",
 --------------------------------------------------------------------------------
 -- Formatting
 --------------------------------------------------------------------------------
+-- Enhanced WordPress detection with directory traversal
+local function is_wordpress_project()
+  -- Function to traverse up directory tree looking for WordPress indicators
+  local function traverse_up_for_wordpress(start_dir, max_depth)
+    local current_dir = start_dir
+    local depth = 0
+
+    while current_dir ~= "" and depth < max_depth do
+      -- Check for wp-config.php
+      if vim.fn.filereadable(current_dir .. "/wp-config.php") == 1 then
+        return true
+      end
+
+      -- Check for wp-content directory
+      if vim.fn.isdirectory(current_dir .. "/wp-content") == 1 then
+        return true
+      end
+
+      -- Check if we're inside wp-content/themes (common theme location)
+      local parent = vim.fn.fnamemodify(current_dir, ":h")
+      local grandparent = vim.fn.fnamemodify(parent, ":h")
+      local greatgrandparent = vim.fn.fnamemodify(grandparent, ":h")
+
+      -- Check for the pattern: wp-root/wp-content/themes/theme-name
+      if
+        vim.fn.fnamemodify(parent, ":t") == "themes"
+        and vim.fn.fnamemodify(grandparent, ":t") == "wp-content"
+        and greatgrandparent ~= grandparent
+        and vim.fn.filereadable(greatgrandparent .. "/wp-config.php") == 1
+      then
+        return true
+      end
+
+      current_dir = vim.fn.fnamemodify(current_dir, ":h")
+      depth = depth + 1
+    end
+
+    return false
+  end
+
+  -- First, try directory traversal up to reasonable depth
+  if traverse_up_for_wordpress(vim.fn.getcwd(), 8) then
+    return true
+  end
+
+  -- Check composer.json for WordPress dependencies (traverses up automatically)
+  local composer_path = vim.fn.findfile("composer.json", ".;")
+  if composer_path ~= "" then
+    local content = table.concat(vim.fn.readfile(composer_path), "\n")
+    if
+      content:match('"wpcs"')
+      or content:match('"wordpress"')
+      or content:match('"wp%-cli"')
+      or content:match('"roots/wordpress"')
+      or content:match('"johnpbloch/wordpress"')
+    then
+      return true
+    end
+  end
+
+  -- Check for phpcs.xml with WordPress rules (traverses up automatically)
+  local phpcs_path = vim.fn.findfile("phpcs.xml", ".;")
+  if phpcs_path ~= "" then
+    local content = table.concat(vim.fn.readfile(phpcs_path), "\n")
+    if content:match("WordPress") then
+      return true
+    end
+  end
+
+  return false
+end
+
+-- PHP indentation: intelephense formats with the buffer's indent settings, and phpcbf converts
+-- indentation to tabs assuming 4 columns, so 2-space buffers lose nesting levels. WordPress
+-- (WPCS) uses tabs; other projects get PSR-12's 4 spaces.
+vim.api.nvim_create_autocmd("FileType", {
+  group = vim.api.nvim_create_augroup("PhpIndent", { clear = true }),
+  pattern = "php",
+  callback = function(ev)
+    vim.bo[ev.buf].tabstop = 4
+    vim.bo[ev.buf].shiftwidth = 4
+    vim.bo[ev.buf].expandtab = not is_wordpress_project()
+  end,
+})
+
+-- One formatter per JS/TS buffer: biome only in projects with a biome config (require_cwd below),
+-- otherwise prettierd, falling back to prettier. Both prettier variants honour the project .prettierrc.
+local js_formatters = { "biome", "prettierd", "prettier", stop_after_first = true }
+
 require("conform").setup({
+  -- Set here, not per format() call: call-site options override per-filetype ones (php uses "first").
+  default_format_opts = { lsp_format = "fallback" },
   format_on_save = function(bufnr)
     if vim.g.disable_autoformat or vim.b[bufnr].disable_autoformat then
       return
     end
-    return {
-      timeout_ms = 500,
-      lsp_format = "fallback",
-    }
+    -- php chains intelephense + phpcbf/php-cs-fixer, which can exceed 500ms
+    return { timeout_ms = vim.bo[bufnr].filetype == "php" and 3000 or 500 }
   end,
   formatters_by_ft = {
     lua = { "stylua" },
     sh = { "shfmt" },
     fish = { "fish_indent" },
     python = { "isort", "black" },
-    javascript = { "biome", "prettierd", "prettier" },
-    typescript = { "biome", "prettierd", "prettier" },
-    javascriptreact = { "biome", "prettierd", "prettier" },
-    typescriptreact = { "biome", "prettierd", "prettier" },
+    javascript = js_formatters,
+    typescript = js_formatters,
+    javascriptreact = js_formatters,
+    typescriptreact = js_formatters,
     svelte = { "prettierd", "prettier" },
     css = { "prettierd", "prettier" },
     html = { "prettierd", "prettier" },
@@ -307,10 +396,12 @@ require("conform").setup({
     ["markdown.mdx"] = { "prettier", "markdownlint-cli2", "markdown-toc" },
     graphql = { "prettierd", "prettier" },
     liquid = { "prettierd", "prettier" },
-    php = { "php_smart_formatter" },
+    -- intelephense (LSP) first for HTML/PHP structure and indentation, then phpcbf/php-cs-fixer for style.
+    php = { "php_smart_formatter", lsp_format = "first" },
     ["_"] = { "trim_whitespace" },
   },
   formatters = {
+    biome = { require_cwd = true },
     -- LazyVim lang.markdown extra: only run these when the buffer asks for them.
     ["markdown-toc"] = {
       condition = function(_, ctx)
@@ -331,78 +422,6 @@ require("conform").setup({
     },
     php_smart_formatter = {
       command = function(ctx)
-        -- Enhanced WordPress detection with directory traversal
-        local function is_wordpress_project()
-          -- Function to traverse up directory tree looking for WordPress indicators
-          local function traverse_up_for_wordpress(start_dir, max_depth)
-            local current_dir = start_dir
-            local depth = 0
-
-            while current_dir ~= "" and depth < max_depth do
-              -- Check for wp-config.php
-              if vim.fn.filereadable(current_dir .. "/wp-config.php") == 1 then
-                return true
-              end
-
-              -- Check for wp-content directory
-              if vim.fn.isdirectory(current_dir .. "/wp-content") == 1 then
-                return true
-              end
-
-              -- Check if we're inside wp-content/themes (common theme location)
-              local parent = vim.fn.fnamemodify(current_dir, ":h")
-              local grandparent = vim.fn.fnamemodify(parent, ":h")
-              local greatgrandparent = vim.fn.fnamemodify(grandparent, ":h")
-
-              -- Check for the pattern: wp-root/wp-content/themes/theme-name
-              if
-                vim.fn.fnamemodify(parent, ":t") == "themes"
-                and vim.fn.fnamemodify(grandparent, ":t") == "wp-content"
-                and greatgrandparent ~= grandparent
-                and vim.fn.filereadable(greatgrandparent .. "/wp-config.php") == 1
-              then
-                return true
-              end
-
-              current_dir = vim.fn.fnamemodify(current_dir, ":h")
-              depth = depth + 1
-            end
-
-            return false
-          end
-
-          -- First, try directory traversal up to reasonable depth
-          if traverse_up_for_wordpress(vim.fn.getcwd(), 8) then
-            return true
-          end
-
-          -- Check composer.json for WordPress dependencies (traverses up automatically)
-          local composer_path = vim.fn.findfile("composer.json", ".;")
-          if composer_path ~= "" then
-            local content = table.concat(vim.fn.readfile(composer_path), "\n")
-            if
-              content:match('"wpcs"')
-              or content:match('"wordpress"')
-              or content:match('"wp%-cli"')
-              or content:match('"roots/wordpress"')
-              or content:match('"johnpbloch/wordpress"')
-            then
-              return true
-            end
-          end
-
-          -- Check for phpcs.xml with WordPress rules (traverses up automatically)
-          local phpcs_path = vim.fn.findfile("phpcs.xml", ".;")
-          if phpcs_path ~= "" then
-            local content = table.concat(vim.fn.readfile(phpcs_path), "\n")
-            if content:match("WordPress") then
-              return true
-            end
-          end
-
-          return false
-        end
-
         local is_wordpress = is_wordpress_project()
         local has_php_cs_fixer = vim.fn.executable("php-cs-fixer") == 1
         local has_phpcbf = vim.fn.executable("phpcbf") == 1
@@ -418,8 +437,8 @@ require("conform").setup({
           return "echo" -- fallback that does nothing
         end
       end,
-      args = function(ctx)
-        local formatter = ctx.command
+      args = function(self, ctx)
+        local formatter = self.command(self, ctx)
 
         if formatter == "phpcbf" then
           -- Use the configured phpcs.xml if it exists, otherwise WordPress standard
@@ -427,12 +446,14 @@ require("conform").setup({
           if vim.fn.filereadable(phpcs_config) == 1 then
             return {
               "--standard=" .. phpcs_config,
+              "--basepath=", -- the ruleset's basepath="." makes phpcbf crash writing the fixed file
               "--no-cache",
               "$FILENAME",
             }
           else
             return {
               "--standard=WordPress",
+              "--basepath=",
               "--no-cache",
               "$FILENAME",
             }
@@ -476,11 +497,9 @@ require("conform").setup({
         end
       end,
       stdin = false,
-    },
-    biome = {
-      command = "biome",
-      args = { "format", "--write", "$FILENAME" },
-      stdin = false,
+      -- phpcs silently skips dot-files, and conform's default temp file is ".conform.*"
+      tmpfile_format = "conform.$RANDOM.$FILENAME",
+      exit_codes = { 0, 1, 2 }, -- phpcbf: 0 nothing to fix, 1 all fixed, 2 some left unfixable
     },
   },
 })

@@ -339,7 +339,7 @@ end, { desc = "Quickfix List" })
 
 -- format
 map({ "n", "x" }, "<leader>cf", function()
-  require("conform").format({ async = true, lsp_format = "fallback" })
+  require("conform").format({ async = true })
 end, { desc = "Format" })
 -- lua: buffer-local `<localleader>r` (vim.keymap.set has no `ft` option; use FileType).
 local lua_run_group = vim.api.nvim_create_augroup("LuaRunKeymap", { clear = true })

@@ -59,8 +59,10 @@ return {
         triggerParameterHints = true,
         maxItems = 200,
       },
+      -- Enabled for conform (lsp_format = "first" for php): the only PHP formatter here that
+      -- re-indents inline HTML in mixed templates. phpcbf/php-cs-fixer only touch PHP tokens.
       format = {
-        enable = false,
+        enable = true,
       },
       stubs = {
         "apache",
@@ -134,10 +136,4 @@ return {
       },
     },
   },
-
-  on_attach = function(client, bufnr)
-    -- Disable LSP formatting; use your external formatter (Conform) instead.
-    client.server_capabilities.documentFormattingProvider = false
-    client.server_capabilities.documentRangeFormattingProvider = false
-  end,
 }
