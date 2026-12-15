@@ -172,23 +172,13 @@ map({ "n", "x" }, "<leader>sr", function()
 end, { desc = "Search and Replace" })
 
 --------------------------------------------------------------------------------
--- persistence.nvim: session management (`<leader>q*`)
+-- Sessions (`<leader>q*`): auto-session (setup in editor.lua) saves/restores per cwd;
+-- :restart (<leader>rr) restores the session across a restart natively.
 --------------------------------------------------------------------------------
-require("persistence").setup({})
-
 map("n", "<leader>qa", "<cmd>qa<cr>", { desc = "Quit all" })
-map("n", "<leader>qs", function()
-  require("persistence").load()
-end, { desc = "Restore Session" })
-map("n", "<leader>qS", function()
-  require("persistence").select()
-end, { desc = "Select Session" })
-map("n", "<leader>ql", function()
-  require("persistence").load({ last = true })
-end, { desc = "Restore Last Session" })
-map("n", "<leader>qd", function()
-  require("persistence").stop()
-end, { desc = "Don't Save Current Session" })
+map("n", "<leader>qs", "<cmd>AutoSession restore<cr>", { desc = "Restore Session" })
+map("n", "<leader>qS", "<cmd>AutoSession search<cr>", { desc = "Select Session" })
+map("n", "<leader>qd", "<cmd>AutoSession disable<cr>", { desc = "Don't Save Current Session" })
 
 --------------------------------------------------------------------------------
 -- neo-tree: file explorer (`<leader>e`, `<leader>fe`, `<leader>ge`, `<leader>be`)

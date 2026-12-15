@@ -73,7 +73,6 @@ vim.pack.add({
   { src = gh("ThePrimeagen/refactoring.nvim") },
   { src = gh("monaqa/dial.nvim") },
   { src = gh("rmagatti/auto-session") },
-  { src = gh("folke/persistence.nvim") },
   { src = gh("MeanderingProgrammer/render-markdown.nvim") },
   { src = gh("iamcco/markdown-preview.nvim") },
 
