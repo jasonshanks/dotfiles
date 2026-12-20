@@ -110,3 +110,6 @@ function y
     end
     rm -f -- "$tmp"
 end
+
+# browse
+fish_add_path '/Users/jason/.local/bin'
