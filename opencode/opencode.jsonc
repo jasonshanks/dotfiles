@@ -15,7 +15,8 @@
       "disabled": true,
     },
     "compaction": {
-      "model": "opencode-go/glm-5.3-flash",
+      "model": "claude-agent/haiku",
+      // "model": "opencode-go/glm-5.3-flash",
     },
   },
   "lsp": {
@@ -73,7 +74,7 @@
         "deepseek-v4.1-flash": {
           "limit": { "context": 150000, "input": 150000, "output": 32000 },
         },
-        "muse-spark-1.3-contributor": {
+        "muse-ember-1.1": {
           "limit": { "context": 150000, "input": 150000, "output": 32000 },
         },
         "mimo-v2.6-flash": {
@@ -88,13 +89,13 @@
         "gemini-4-argon": {
           "limit": { "context": 150000, "input": 150000, "output": 32000 },
         },
-        "beam-free": {
+        "beam-contributor": {
           "limit": { "context": 150000, "input": 150000, "output": 32000 },
         },
         "iceman-contributor-free": {
           "limit": { "context": 150000, "input": 150000, "output": 32000 },
         },
-        "hungerg-free": {
+        "hy4-flash": {
           "limit": { "context": 150000, "input": 150000, "output": 32000 },
         },
         "hy4": {
@@ -553,7 +554,7 @@
       },
     },
     "figma-desktop": {
-      "enabled": true,
+      "enabled": false,
       "type": "remote",
       "url": "http://127.0.0.1:3845/mcp",
       "timeout": 30000,
@@ -580,6 +581,17 @@
       "url": "http://127.0.0.1:8267/mcp",
       "headers": {
         "Authorization": "Bearer {env:RAYCAST_MCP_TOKEN}",
+      },
+    },
+    "servers": {
+      "browse": {
+        "type": "local",
+        "command": ["/Users/jason/.local/bin/browse", "mcp"],
+        "cwd": "/Users/jason",
+        "pool": true,
+        "environment": {
+          "OPENCODE_BROWSER_RUNTIME": "auto-update",
+        },
       },
     },
   },
