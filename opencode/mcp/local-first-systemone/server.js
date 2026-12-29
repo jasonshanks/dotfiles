@@ -13,31 +13,39 @@
  * --------------
  * Every tool call tries an ordered list of candidates and returns the first
  * success. Default order:
- *   1. local  - SYSTEMONE_MODEL           at {OLLAMA_HOST}/v1/systemone (nimble:latest)
- *   2. hosted - SYSTEMONE_FALLBACK_MODELS at SYSTEMONE_FALLBACK_URL    (jev-1.13-free)
- *   3. hosted - SYSTEMONE_FALLBACK_MODELS at SYSTEMONE_FALLBACK_URL    (jev-1.13, paid)
+ *   1. local  - SYSTEMONE_MODEL           at {SYSTEMONE_LOCAL_URL}/v1/systemone (kev-9b-mlx-8bit)
+ *   2. hosted - SYSTEMONE_FALLBACK_MODELS at SYSTEMONE_FALLBACK_URL            (jev-1.13-free)
+ *   3. hosted - SYSTEMONE_FALLBACK_MODELS at SYSTEMONE_FALLBACK_URL            (jev-1.13, paid)
+ *
+ * The local candidate is served by an oMLX server (OpenAI-style API) exposing
+ * the System One contract at POST {SYSTEMONE_LOCAL_URL}/v1/systemone. oMLX
+ * requires a bearer token, so SYSTEMONE_LOCAL_API_KEY, when set, is sent only
+ * on local attempts.
  *
  * The hosted fallback models come from SYSTEMONE_FALLBACK_MODELS, an ordered
  * comma-separated list of bare model IDs. OPENCODE_API_KEY, when set, is sent
  * as a bearer token on every hosted attempt (harmless for the keyless model);
  * when unset, hosted attempts are still made and a paid-only model simply
- * returns an auth error that is aggregated with the rest. Later candidates are
+ * returns an auth error that is aggregated with the rest. Each key is sent
+ * only to its own endpoint. Later candidates are
  * attempted after any failure: network error, per-attempt timeout, non-2xx
  * status, unparseable body, or an {error} payload. Each attempt gets its own
  * timeout. When every candidate fails, the errors are aggregated into a single
  * message. Secrets are never logged or returned.
  *
  * The hosted endpoint expects bare model names (no `opencode/` prefix) and the
- * same typed System One request/response shape as Ollama.
+ * same typed System One request/response shape as the local oMLX server.
  *
  * A tool-level `model` argument overrides the primary (local) model. If the
  * override names a hosted fallback model, that candidate is promoted to the
  * front and the local attempt is skipped, since a hosted-only model cannot be
- * served by local Ollama.
+ * served by the local oMLX server.
  *
  * Environment:
- *   OLLAMA_HOST                Base URL of the local Ollama server. Default http://localhost:11434
- *   SYSTEMONE_MODEL            Primary (local) model. Default nimble:latest
+ *   SYSTEMONE_LOCAL_URL        Base URL of the local oMLX server. Default http://127.0.0.1:8000
+ *   SYSTEMONE_MODEL            Primary (local) model. Default kev-9b-mlx-8bit
+ *   SYSTEMONE_LOCAL_API_KEY    Optional bearer token for the local oMLX attempts.
+ *                              Its format is not validated here.
  *   SYSTEMONE_TIMEOUT          Per-attempt timeout in ms. Default 30000
  *   SYSTEMONE_FALLBACK_URL     Full hosted System One endpoint.
  *                              Default https://opencode.ai/inference/systemone/v1/systemone
@@ -74,16 +82,19 @@ function stripTrailingSlash(url) {
  * @param {NodeJS.ProcessEnv} [env]
  */
 function readConfig(env = process.env) {
-  const host = stripTrailingSlash(env.OLLAMA_HOST ?? "http://localhost:11434");
+  const localUrl = stripTrailingSlash(
+    env.SYSTEMONE_LOCAL_URL ?? "http://127.0.0.1:8000",
+  );
   return {
-    primaryUrl: `${host}/v1/systemone`,
-    defaultModel: env.SYSTEMONE_MODEL ?? "nimble:latest",
+    primaryUrl: `${localUrl}/v1/systemone`,
+    defaultModel: env.SYSTEMONE_MODEL ?? "kev-9b-mlx-8bit",
     timeoutMs: parseTimeout(env.SYSTEMONE_TIMEOUT),
     fallbackModelsRaw: env.SYSTEMONE_FALLBACK_MODELS,
     fallbackUrl: stripTrailingSlash(
       env.SYSTEMONE_FALLBACK_URL ??
         "https://opencode.ai/inference/systemone/v1/systemone",
     ),
+    localApiKey: env.SYSTEMONE_LOCAL_API_KEY ?? "",
     apiKey: env.OPENCODE_API_KEY ?? "",
   };
 }
@@ -172,6 +183,7 @@ function resolveCandidates(config, overrideModel) {
  * @param {{url: string, model: string, source: "local"|"hosted"}} candidate
  * @param {object} body
  * @param {{timeoutMs: number, fetchImpl: typeof fetch, apiKey: string}} options
+ *   `apiKey` is the bearer for this candidate's own endpoint only.
  * @returns {Promise<{ok: true, data: object} | {ok: false, error: string}>}
  */
 async function attemptSystemOne(candidate, body, options) {
@@ -181,7 +193,8 @@ async function attemptSystemOne(candidate, body, options) {
 
   try {
     const headers = { "Content-Type": "application/json" };
-    // The bearer is only ever sent to the hosted fallback endpoint.
+    // The bearer is scoped to this candidate's endpoint (local key for local,
+    // hosted key for hosted); never cross-sent.
     if (apiKey) {
       headers.Authorization = `Bearer ${apiKey}`;
     }
@@ -256,8 +269,10 @@ async function callSystemOne(payload, options = {}) {
     const outcome = await attemptSystemOne(candidate, body, {
       timeoutMs: config.timeoutMs,
       fetchImpl,
-      // Only the hosted fallback endpoint receives the bearer token.
-      apiKey: candidate.source === "hosted" ? config.apiKey : "",
+      // Each endpoint receives only its own key: local key for the local
+      // oMLX candidate, hosted key for hosted fallbacks.
+      apiKey:
+        candidate.source === "hosted" ? config.apiKey : config.localApiKey,
     });
 
     if (outcome.ok) {
@@ -314,7 +329,7 @@ function normaliseQuestion(id, raw) {
   }
 
   if (type === "noul") {
-    // criteria is optional for noul: Ollama accepts the question without it.
+    // criteria is optional for noul: backends accept the question without it.
     // When supplied, accept an object map {true, false} or a 2-element array.
     if (criteria === undefined || criteria === null) {
       return { question: { type, instructions } };
@@ -346,7 +361,7 @@ function normaliseQuestion(id, raw) {
   }
 
   if (type === "choice") {
-    // Ollama requires an object map {option: description}.
+    // Backends require an object map {option: description}.
     if (!criteria || typeof criteria !== "object" || Array.isArray(criteria)) {
       return {
         error: `question "${id}": choice criteria must be an object map of {option: description}`,
@@ -370,7 +385,7 @@ function normaliseQuestion(id, raw) {
   }
 
   if (type === "score") {
-    // Ollama requires an ARRAY of ordered level descriptions, lowest first.
+    // Backends require an ARRAY of ordered level descriptions, lowest first.
     if (!Array.isArray(criteria)) {
       return {
         error: `question "${id}": score criteria must be an array of descriptions, lowest first`,

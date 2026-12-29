@@ -59,10 +59,11 @@ function json(res, status, payload) {
 function makeConfig(overrides = {}) {
   return {
     primaryUrl: "http://127.0.0.1:1/v1/systemone",
-    defaultModel: "nimble:latest",
+    defaultModel: "kev-9b-mlx-8bit",
     timeoutMs: 2000,
     fallbackModelsRaw: undefined,
     fallbackUrl: "http://127.0.0.1:1/v1/systemone",
+    localApiKey: "",
     apiKey: "",
     ...overrides,
   };
@@ -76,18 +77,20 @@ const PAYLOAD = { state: "the state", questions: { q: { type: "noul", instructio
 
 test("readConfig applies documented defaults", () => {
   const config = readConfig({});
-  assert.equal(config.primaryUrl, "http://localhost:11434/v1/systemone");
-  assert.equal(config.defaultModel, "nimble:latest");
+  assert.equal(config.primaryUrl, "http://127.0.0.1:8000/v1/systemone");
+  assert.equal(config.defaultModel, "kev-9b-mlx-8bit");
   assert.equal(config.timeoutMs, 30000);
   assert.equal(config.fallbackUrl, "https://opencode.ai/inference/systemone/v1/systemone");
   assert.equal(config.fallbackModelsRaw, undefined);
+  assert.equal(config.localApiKey, "");
   assert.equal(config.apiKey, "");
 });
 
 test("readConfig strips trailing slashes and honours env overrides", () => {
   const config = readConfig({
-    OLLAMA_HOST: "http://localhost:9999///",
+    SYSTEMONE_LOCAL_URL: "http://localhost:9999///",
     SYSTEMONE_MODEL: "custom:latest",
+    SYSTEMONE_LOCAL_API_KEY: "local-k",
     SYSTEMONE_TIMEOUT: "1500",
     SYSTEMONE_FALLBACK_URL: "https://example.test/api/v1/systemone/",
     SYSTEMONE_FALLBACK_MODELS: "m-one, m-two",
@@ -98,6 +101,7 @@ test("readConfig strips trailing slashes and honours env overrides", () => {
   assert.equal(config.timeoutMs, 1500);
   assert.equal(config.fallbackUrl, "https://example.test/api/v1/systemone");
   assert.equal(config.fallbackModelsRaw, "m-one, m-two");
+  assert.equal(config.localApiKey, "local-k");
   assert.equal(config.apiKey, "k");
 });
 
@@ -139,7 +143,7 @@ test("resolveCandidates orders local, then hosted fallbacks", () => {
   assert.deepEqual(
     candidates.map((c) => [c.source, c.model]),
     [
-      ["local", "nimble:latest"],
+      ["local", "kev-9b-mlx-8bit"],
       ["hosted", "jev-1.13-free"],
       ["hosted", "jev-1.13"],
     ],
@@ -181,11 +185,11 @@ test("returns the local primary result without touching fallbacks", async () => 
     });
     assert.equal(result.ok, true);
     assert.equal(result.meta.source, "local");
-    assert.equal(result.meta.model, "nimble:latest");
+    assert.equal(result.meta.model, "kev-9b-mlx-8bit");
     assert.equal(result.meta.attempts, 1);
     assert.equal(local.requests.length, 1);
     assert.equal(hosted.requests.length, 0);
-    assert.equal(local.requests[0].body.model, "nimble:latest");
+    assert.equal(local.requests[0].body.model, "kev-9b-mlx-8bit");
   } finally {
     await local.close();
     await hosted.close();
@@ -237,6 +241,71 @@ test("attaches the bearer key to hosted fallbacks and reaches the paid model", a
     assert.equal(hosted.requests[0].headers.authorization, "Bearer test-key");
     assert.equal(hosted.requests[1].headers.authorization, "Bearer test-key");
     assert.equal(hosted.requests[1].body.model, "jev-1.13");
+  } finally {
+    await local.close();
+    await hosted.close();
+  }
+});
+
+test("sends each key only to its own endpoint (local vs hosted)", async () => {
+  const local = await startMock((req, res) => json(res, 200, { answers: { q: { noul: 0.9 } } }));
+  const hosted = await startMock((req, res) => json(res, 200, { answers: {} }));
+  try {
+    // Local success: local candidate gets the local key, never the hosted key.
+    const localResult = await callSystemOne(PAYLOAD, {
+      config: makeConfig({
+        primaryUrl: local.url,
+        fallbackUrl: hosted.url,
+        localApiKey: "local-key",
+        apiKey: "hosted-key",
+      }),
+    });
+    assert.equal(localResult.ok, true);
+    assert.equal(localResult.meta.source, "local");
+    assert.equal(local.requests.length, 1);
+    assert.equal(local.requests[0].headers.authorization, "Bearer local-key");
+    assert.equal(hosted.requests.length, 0);
+
+    // Local failure: local kept its own key, hosted got only the hosted key.
+    const localFail = await startMock((req, res) => json(res, 503, { error: "down" }));
+    try {
+      const fallbackResult = await callSystemOne(PAYLOAD, {
+        config: makeConfig({
+          primaryUrl: localFail.url,
+          fallbackUrl: hosted.url,
+          localApiKey: "local-key",
+          apiKey: "hosted-key",
+        }),
+      });
+      assert.equal(fallbackResult.ok, true);
+      assert.equal(fallbackResult.meta.source, "hosted");
+      assert.equal(localFail.requests[0].headers.authorization, "Bearer local-key");
+      assert.equal(hosted.requests[0].headers.authorization, "Bearer hosted-key");
+      assert.ok(!JSON.stringify(fallbackResult).includes("local-key"));
+      assert.ok(!JSON.stringify(fallbackResult).includes("hosted-key"));
+    } finally {
+      await localFail.close();
+    }
+  } finally {
+    await local.close();
+    await hosted.close();
+  }
+});
+
+test("local candidate without localApiKey sends no Authorization header", async () => {
+  const local = await startMock((req, res) => json(res, 200, { answers: {} }));
+  const hosted = await startMock((req, res) => json(res, 200, { answers: {} }));
+  try {
+    const result = await callSystemOne(PAYLOAD, {
+      config: makeConfig({
+        primaryUrl: local.url,
+        fallbackUrl: hosted.url,
+        localApiKey: "",
+        apiKey: "hosted-key",
+      }),
+    });
+    assert.equal(result.ok, true);
+    assert.equal(local.requests[0].headers.authorization, undefined);
   } finally {
     await local.close();
     await hosted.close();

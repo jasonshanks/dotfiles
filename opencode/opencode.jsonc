@@ -585,13 +585,15 @@
     "local-first-systemone-mcp": {
       "enabled": true,
       "type": "local",
+      "codemode": false, // expose decision tools directly, not via Code Mode
       "command": [
         "node",
         "/Users/jason/.dotfiles/opencode/mcp/local-first-systemone/server.js",
       ],
       "environment": {
-        "OLLAMA_HOST": "http://localhost:11434",
-        "SYSTEMONE_MODEL": "nimble:latest",
+        "SYSTEMONE_LOCAL_URL": "http://127.0.0.1:8000",
+        "SYSTEMONE_MODEL": "kev-9b-mlx-8bit",
+        "SYSTEMONE_LOCAL_API_KEY": "{env:OMLX_API_KEY}",
         "SYSTEMONE_FALLBACK_URL": "https://opencode.ai/inference/systemone/v1/systemone",
         "SYSTEMONE_FALLBACK_MODELS": "jev-1.13-free,jev-1.13",
         "OPENCODE_API_KEY": "{env:OPENCODE_API_KEY}",

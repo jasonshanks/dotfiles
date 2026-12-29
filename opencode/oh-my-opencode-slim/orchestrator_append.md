@@ -34,6 +34,16 @@ Other lanes:
 You are the expensive lane. Do not spend a full reasoning turn on a decision that
 is a lookup against a short, enumerable list of options.
 
+**Mandatory checkpoints** (call the tool; do not decide in your head):
+1. **Before every subagent call:** `route_decision` with the task as `state` and
+   the candidate lanes (fixer, designer, explorer, oracle, council, …) as
+   `options`. Delegate to the returned lane when `gate` is `act`.
+2. **Before your first edit/write in a turn:** `check_condition` on "this change
+   is within the direct-edit threshold (mechanical, ≤ 3 files, ≤ ~20 lines, no
+   extra reading)". Put the result in the pre-write check line.
+
+Beyond these checkpoints, also use the tools for any other simple list decision:
+
 - A **simple list decision** is any question whose answer is one label chosen from
   a small, known set — which lane owns this task, which of N files to touch, which
   of N config keys applies, whether a condition holds, or which of N ordered
@@ -50,11 +60,11 @@ is a lookup against a short, enumerable list of options.
   Do not invoke generic tool search first and do not use the obsolete
   `systemone_route_decision`, `systemone_check_condition`, `systemone_score_rubric`,
   or `systemone_decide` aliases.
-- **Confidence gate: 0.80.** `local-first-systemone-mcp.route_decision` returns a
+- **Confidence gate: 0.70.** `local-first-systemone-mcp.route_decision` returns a
   `gate` field.
-  When it is `act` (confidence `>= 0.80`), use the returned label directly and do
+  When it is `act` (confidence `>= 0.70`), use the returned label directly and do
   not re-derive it yourself.
-- When `gate` is `escalate` (confidence `< 0.80`), do **not** re-call the tool and
+- When `gate` is `escalate` (confidence `< 0.70`), do **not** re-call the tool and
   do not loop. Escalate once: hand the decision to `@oracle` for architecture,
   risk, or debugging-strategy choices, or resolve it yourself with full reasoning
   for everything else. State which path you took and why.
