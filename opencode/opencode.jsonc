@@ -106,6 +106,29 @@
         },
       },
     },
+    "omlx": {
+      "name": "oMLX (local)",
+      "npm": "@ai-sdk/openai-compatible",
+      "options": {
+        "baseURL": "http://127.0.0.1:8000/v1",
+        "apiKey": "{env:OMLX_API_KEY}",
+      },
+      "models": {
+        "Qwen3.6-35B-A3B-4bit": {
+          "name": "Qwen3.6 35B A3B (oMLX)",
+          "attachment": true,
+          "reasoning": true,
+          "tool_call": true,
+          "limit": { "context": 65536, "output": 32768 },
+        },
+        "kev-9b-mlx-8bit": {
+          "name": "Kev 9B 8bit (oMLX)",
+          "reasoning": true,
+          "tool_call": true,
+          "limit": { "context": 65536, "output": 32768 },
+        },
+      },
+    },
     "omniroute": {
       "name": "OmniRoute",
       "npm": "@ai-sdk/openai-compatible",
