@@ -104,6 +104,12 @@
         "kimi-k3.1-pro": {
           "limit": { "context": 150000, "input": 150000, "output": 32000 },
         },
+        "kimi-k3.2-flash": {
+          "limit": { "context": 150000, "input": 150000, "output": 32000 },
+        },
+        "qwen3.8-flash": {
+          "limit": { "context": 150000, "input": 150000, "output": 32000 },
+        },
       },
     },
     "omlx": {

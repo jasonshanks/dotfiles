@@ -139,7 +139,7 @@
       "skeptic": {
         "model": [
           "opencode-go/kimi-k3.1-pro",
-          "opencode-go/kimi-k3",
+          "opencode-go/kimi-k3.2-flash",
           "opencode-go/glm-5.3",
           "openrouter/z-ai/glm-5.3:free",
           "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free"
